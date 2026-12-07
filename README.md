@@ -1,7 +1,7 @@
 # MEDINA Market — plateforme e-commerce complète (Jalon 3)
 
 
-#lINK : **https://mongodbprojectm1ssii.moezbj.live/**
+#lINK : **https://medina.moezbj.live/**
 
 Marketplace tunisienne **MEDINA** construite au-dessus de la base MongoDB existante
 `medina` : catalogue, panier, commandes, comptes sécurisés, espace vendeur,
