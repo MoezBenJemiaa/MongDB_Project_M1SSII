@@ -1,0 +1,2459 @@
+╔══════════════════════════════════════════════════════════════╗
+║        MEDINA — REQUÊTES MONGODB (R1-R10, U1-U6, A1-A13)     ║
+╚══════════════════════════════════════════════════════════════╝
+Base : medina | Mode mises à jour : DRY-RUN
+Rappel : exécuter d'abord le script createIndexes du backend pour la recherche plein texte.
+
+============================================================
+R1 — Top 10 des produits artisanaux actifs les plus chers
+============================================================
+Objectif : Lister les 10 produits de la catégorie Artisanat, actifs, triés par prix décroissant, avec nom, sous-catégorie et prix.
+Opérateurs : $match (via find), $sort, $limit, projection d'inclusion {nom, sous_categorie, prix}. Le filtre actif:true exclut les produits masqués.
+
+Résultat R1 :
+[
+  {
+    nom: 'Mergoum berbère turquoise 120x180 cm',
+    sous_categorie: 'Tapis et kilims',
+    prix: 2154
+  },
+  {
+    nom: 'Mergoum berbère blanc 120x180 cm',
+    sous_categorie: 'Tapis et kilims',
+    prix: 2125
+  },
+  {
+    nom: 'Mergoum berbère bordeaux 120x180 cm',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1986
+  },
+  {
+    nom: 'Mergoum berbère beige 120x180 cm',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1748
+  },
+  {
+    nom: 'Mergoum berbère rouge 200x300 cm',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1676
+  },
+  {
+    nom: 'Mergoum berbère bleu 200x300 cm',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1279
+  },
+  {
+    nom: 'Kilim tissé main turquoise 80x150 cm',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1197
+  },
+  {
+    nom: 'Kilim tissé main vert 80x150 cm',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1161
+  },
+  {
+    nom: 'Mergoum berbère turquoise 120x180 cm',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1142
+  },
+  {
+    nom: 'Kilim tissé main ocre 160x230 cm',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1080
+  }
+]
+Structure attendue : tableau de 10 documents { nom, sous_categorie, prix }.
+
+[explain] R1
+{
+  nReturned: 10,
+  executionTimeMillis: 0,
+  totalKeysExamined: 10,
+  totalDocsExamined: 10,
+  documentsFinaux: null,
+  indexUtilises: [
+    'produits_actif_categorie_prix'
+  ]
+}
+
+============================================================
+R2 — Clients possédant une adresse à Sfax
+============================================================
+Objectif : Compter les clients dont au moins une adresse du tableau adresses a pour ville Sfax (insensible à la casse).
+Opérateurs : $elemMatch exige qu'UN élément du tableau adresses satisfasse ville:/^sfax$/i. countDocuments évite de charger les documents.
+
+Résultat R2 (nombre de clients) :
+{
+  clients_avec_adresse_sfax: 313
+}
+Structure attendue : un objet { clients_avec_adresse_sfax: <entier> }.
+
+============================================================
+R3 — Produits « fait main » entre 50 et 150 DT en stock
+============================================================
+Objectif : Sélectionner les produits disponibles, dont le prix est compris entre 50 et 150 DT inclus, portant le tag « fait main », puis les trier du moins cher au plus cher.
+Opérateurs : $gte/$lte pour la plage de prix, égalité sur tableau tags (MongoDB matche un élément), stock:{$gt:0} pour la disponibilité, $sort:{prix:1}.
+
+Résultat R3 :
+[
+  {
+    nom: 'Pyjama enfant noir en laine',
+    sous_categorie: 'Enfant',
+    prix: 50,
+    stock: 46,
+    tags: [
+      'cadeau',
+      'fait main',
+      'hiver'
+    ]
+  },
+  {
+    nom: 'Khomsa en argent',
+    sous_categorie: 'Bijoux',
+    prix: 50,
+    stock: 35,
+    tags: [
+      'artisan local',
+      'fait main',
+      'pièce unique'
+    ]
+  },
+  {
+    nom: 'Housse de coussin brodée bordeaux',
+    sous_categorie: 'Linge de maison',
+    prix: 54,
+    stock: 5,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Khomsa en argent',
+    sous_categorie: 'Bijoux',
+    prix: 55,
+    stock: 12,
+    tags: [
+      'fait main',
+      'artisan local',
+      'pièce unique'
+    ]
+  },
+  {
+    nom: 'Panier tressé en palmier',
+    sous_categorie: 'Vannerie',
+    prix: 59,
+    stock: 50,
+    tags: [
+      'fait main',
+      'cadeau'
+    ]
+  },
+  {
+    nom: 'Khomsa en argent',
+    sous_categorie: 'Bijoux',
+    prix: 59,
+    stock: 5,
+    tags: [
+      'fait main',
+      'pièce unique'
+    ]
+  },
+  {
+    nom: 'Ensemble enfant blanc',
+    sous_categorie: 'Enfant',
+    prix: 61,
+    stock: 61,
+    tags: [
+      'traditionnel',
+      'fait main',
+      'tendance'
+    ]
+  },
+  {
+    nom: 'Babouches en cuir naturel',
+    sous_categorie: 'Chaussures',
+    prix: 61,
+    stock: 55,
+    tags: [
+      'traditionnel',
+      'fait main',
+      'tendance'
+    ]
+  },
+  {
+    nom: 'Suspension en osier',
+    sous_categorie: 'Luminaires',
+    prix: 62,
+    stock: 2,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Fouta de hammam bleu',
+    sous_categorie: 'Linge de maison',
+    prix: 68,
+    stock: 80,
+    tags: [
+      'traditionnel',
+      'cadeau',
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Housse de coussin brodée noir',
+    sous_categorie: 'Linge de maison',
+    prix: 68,
+    stock: 50,
+    tags: [
+      'décoration',
+      'fait main',
+      'cadeau'
+    ]
+  },
+  {
+    nom: 'Suspension en osier',
+    sous_categorie: 'Luminaires',
+    prix: 69,
+    stock: 35,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Chemise vert en lin',
+    sous_categorie: 'Homme',
+    prix: 71,
+    stock: 92,
+    tags: [
+      'été',
+      'fait main',
+      'traditionnel'
+    ]
+  },
+  {
+    nom: 'Ensemble enfant bordeaux',
+    sous_categorie: 'Enfant',
+    prix: 74,
+    stock: 56,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Collier en argent ocre',
+    sous_categorie: 'Bijoux',
+    prix: 74,
+    stock: 8,
+    tags: [
+      'traditionnel',
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Housse de coussin brodée bleu',
+    sous_categorie: 'Linge de maison',
+    prix: 74,
+    stock: 2,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Couscoussier en inox 50 ml',
+    sous_categorie: 'Cuisine',
+    prix: 75,
+    stock: 2,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Ensemble enfant noir',
+    sous_categorie: 'Enfant',
+    prix: 76,
+    stock: 19,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Sandales bleu',
+    sous_categorie: 'Chaussures',
+    prix: 77,
+    stock: 64,
+    tags: [
+      'tendance',
+      'été',
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Tajine en terre cuite',
+    sous_categorie: 'Cuisine',
+    prix: 78,
+    stock: 20,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Pull ocre en soie',
+    sous_categorie: 'Homme',
+    prix: 78,
+    stock: 62,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Housse de coussin brodée naturel',
+    sous_categorie: 'Linge de maison',
+    prix: 78,
+    stock: 5,
+    tags: [
+      'décoration',
+      'fait main',
+      'cadeau'
+    ]
+  },
+  {
+    nom: 'Chéchia traditionnelle bordeaux',
+    sous_categorie: 'Accessoires mode',
+    prix: 79,
+    stock: 55,
+    tags: [
+      'été',
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Housse de coussin brodée noir',
+    sous_categorie: 'Linge de maison',
+    prix: 80,
+    stock: 2,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Khomsa en argent',
+    sous_categorie: 'Bijoux',
+    prix: 83,
+    stock: 20,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Panier tressé en palmier',
+    sous_categorie: 'Vannerie',
+    prix: 86,
+    stock: 80,
+    tags: [
+      'artisan local',
+      'fait main',
+      'traditionnel'
+    ]
+  },
+  {
+    nom: 'Assiette peinte à la main vert',
+    sous_categorie: 'Céramique',
+    prix: 86,
+    stock: 250,
+    tags: [
+      'cadeau',
+      'fait main',
+      'traditionnel'
+    ]
+  },
+  {
+    nom: 'Couffin en alfa ocre',
+    sous_categorie: 'Vannerie',
+    prix: 87,
+    stock: 35,
+    tags: [
+      'fait main',
+      'artisan local',
+      'pièce unique'
+    ]
+  },
+  {
+    nom: 'Foulard turquoise en coton',
+    sous_categorie: 'Accessoires mode',
+    prix: 87,
+    stock: 45,
+    tags: [
+      'fait main',
+      'été',
+      'cadeau'
+    ]
+  },
+  {
+    nom: 'Assiette peinte à la main bleu',
+    sous_categorie: 'Céramique',
+    prix: 89,
+    stock: 80,
+    tags: [
+      'artisan local',
+      'fait main',
+      'pièce unique'
+    ]
+  },
+  {
+    nom: 'Assiette peinte à la main beige',
+    sous_categorie: 'Céramique',
+    prix: 89,
+    stock: 20,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Chemise noir en coton',
+    sous_categorie: 'Homme',
+    prix: 90,
+    stock: 60,
+    tags: [
+      'traditionnel',
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Khomsa en argent',
+    sous_categorie: 'Bijoux',
+    prix: 93,
+    stock: 12,
+    tags: [
+      'cadeau',
+      'pièce unique',
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Lanterne en cuivre',
+    sous_categorie: 'Cuivre et dinanderie',
+    prix: 96,
+    stock: 8,
+    tags: [
+      'fait main',
+      'cadeau',
+      'pièce unique'
+    ]
+  },
+  {
+    nom: 'Blouse naturel en soie',
+    sous_categorie: 'Femme',
+    prix: 99,
+    stock: 40,
+    tags: [
+      'fait main',
+      'été',
+      'cadeau'
+    ]
+  },
+  {
+    nom: 'Lanterne en cuivre',
+    sous_categorie: 'Cuivre et dinanderie',
+    prix: 100,
+    stock: 120,
+    tags: [
+      'traditionnel',
+      'pièce unique',
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Khomsa en argent',
+    sous_categorie: 'Bijoux',
+    prix: 105,
+    stock: 250,
+    tags: [
+      'fait main',
+      'cadeau'
+    ]
+  },
+  {
+    nom: 'Tajine en terre cuite',
+    sous_categorie: 'Cuisine',
+    prix: 107,
+    stock: 20,
+    tags: [
+      'fait main',
+      'décoration'
+    ]
+  },
+  {
+    nom: 'Plat en céramique de Nabeul bleu',
+    sous_categorie: 'Céramique',
+    prix: 108,
+    stock: 8,
+    tags: [
+      'fait main',
+      'artisan local'
+    ]
+  },
+  {
+    nom: 'Sandales blanc',
+    sous_categorie: 'Chaussures',
+    prix: 108,
+    stock: 85,
+    tags: [
+      'traditionnel',
+      'cadeau',
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Khomsa en argent',
+    sous_categorie: 'Bijoux',
+    prix: 110,
+    stock: 20,
+    tags: [
+      'artisan local',
+      'fait main',
+      'pièce unique'
+    ]
+  },
+  {
+    nom: 'Vase en céramique bleu',
+    sous_categorie: 'Céramique',
+    prix: 111,
+    stock: 35,
+    tags: [
+      'pièce unique',
+      'cadeau',
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Lampe en cuivre ajourée',
+    sous_categorie: 'Luminaires',
+    prix: 113,
+    stock: 12,
+    tags: [
+      'traditionnel',
+      'fait main',
+      'décoration'
+    ]
+  },
+  {
+    nom: 'Robe blanc en lin',
+    sous_categorie: 'Femme',
+    prix: 121,
+    stock: 61,
+    tags: [
+      'tendance',
+      'fait main',
+      'été'
+    ]
+  },
+  {
+    nom: 'Couscoussier en inox 100 ml',
+    sous_categorie: 'Cuisine',
+    prix: 127,
+    stock: 35,
+    tags: [
+      'décoration',
+      'fait main',
+      'traditionnel'
+    ]
+  },
+  {
+    nom: 'Lanterne en cuivre',
+    sous_categorie: 'Cuivre et dinanderie',
+    prix: 128,
+    stock: 8,
+    tags: [
+      'artisan local',
+      'fait main',
+      'traditionnel'
+    ]
+  },
+  {
+    nom: 'Baskets noir',
+    sous_categorie: 'Chaussures',
+    prix: 134,
+    stock: 58,
+    tags: [
+      'traditionnel',
+      'fait main',
+      'hiver'
+    ]
+  },
+  {
+    nom: 'Lampe en cuivre ajourée',
+    sous_categorie: 'Luminaires',
+    prix: 139,
+    stock: 120,
+    tags: [
+      'fait main'
+    ]
+  },
+  {
+    nom: 'Chemise rouge en coton',
+    sous_categorie: 'Homme',
+    prix: 141,
+    stock: 46,
+    tags: [
+      'été',
+      'fait main',
+      'traditionnel'
+    ]
+  },
+  {
+    nom: 'Blouse blanc en lin',
+    sous_categorie: 'Femme',
+    prix: 147,
+    stock: 68,
+    tags: [
+      'traditionnel',
+      'fait main',
+      'hiver'
+    ]
+  },
+  {
+    nom: 'Jebba brodée turquoise',
+    sous_categorie: 'Femme',
+    prix: 148,
+    stock: 75,
+    tags: [
+      'tendance',
+      'fait main'
+    ]
+  }
+]
+Structure attendue : liste triée par prix croissant ; chaque prix ∈ [50,150].
+
+[explain] R3
+{
+  nReturned: 50,
+  executionTimeMillis: 0,
+  totalKeysExamined: 167,
+  totalDocsExamined: 167,
+  documentsFinaux: null,
+  indexUtilises: [
+    'produits_tags'
+  ]
+}
+
+============================================================
+R4 — Commandes livrées en décembre 2025
+============================================================
+Objectif : Compter les commandes au statut « livree » dont la date_commande est comprise entre le 01/12/2025 00:00 UTC et le 01/01/2026 00:00 UTC (borne haute exclue).
+Opérateurs : $gte / $lt pour des bornes de date exactes, sans inclure janvier 2026. Les dates sont stockées en BSON Date (UTC).
+
+Résultat R4 :
+{
+  commandes_livrees_decembre_2025: 776
+}
+Structure attendue : { commandes_livrees_decembre_2025: <entier> }.
+
+============================================================
+R5 — Produits Mode avec variante XL en stock (≥ 5)
+============================================================
+Objectif : Trouver les produits de catégorie Mode ayant une variante taille XL avec stock >= 5 et n'afficher QUE la variante correspondante.
+Opérateurs : $elemMatch filtre le tableau variantes ; $filter conserve uniquement la variante XL ; $project restructure la sortie. Les deux étapes utilisent le même critère taille:'XL'.
+
+Résultat R5 :
+[
+  {
+    nom: 'Chéchia traditionnelle bleu',
+    prix: 57,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'rouge',
+      stock: 15
+    }
+  },
+  {
+    nom: 'Chéchia traditionnelle bordeaux',
+    prix: 79,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 11
+    }
+  },
+  {
+    nom: 'Chéchia traditionnelle naturel',
+    prix: 88,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bleu',
+      stock: 25
+    }
+  },
+  {
+    nom: 'Chéchia traditionnelle turquoise',
+    prix: 46,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'turquoise',
+      stock: 17
+    }
+  },
+  {
+    nom: 'Foulard beige en lin',
+    prix: 80,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bordeaux',
+      stock: 24
+    }
+  },
+  {
+    nom: 'Foulard beige en lin',
+    prix: 31,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'vert',
+      stock: 17
+    }
+  },
+  {
+    nom: 'Foulard naturel en cuir',
+    prix: 62,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 22
+    }
+  },
+  {
+    nom: 'Foulard turquoise en coton',
+    prix: 67,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'rouge',
+      stock: 8
+    }
+  },
+  {
+    nom: 'Foulard turquoise en coton',
+    prix: 87,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 11
+    }
+  },
+  {
+    nom: 'Foulard turquoise en soie',
+    prix: 43,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'turquoise',
+      stock: 11
+    }
+  },
+  {
+    nom: 'Foulard vert en coton',
+    prix: 28,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 17
+    }
+  },
+  {
+    nom: 'Foulard vert en laine',
+    prix: 38,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'blanc',
+      stock: 14
+    }
+  },
+  {
+    nom: 'Sac en cuir beige',
+    prix: 385,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bleu',
+      stock: 8
+    }
+  },
+  {
+    nom: 'Sac en cuir naturel',
+    prix: 264,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 21
+    }
+  },
+  {
+    nom: 'Sac en cuir noir',
+    prix: 191,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 7
+    }
+  },
+  {
+    nom: 'Sac en cuir ocre',
+    prix: 196,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'noir',
+      stock: 13
+    }
+  },
+  {
+    nom: 'Sac en cuir ocre',
+    prix: 188,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'blanc',
+      stock: 25
+    }
+  },
+  {
+    nom: 'Sac en cuir rouge',
+    prix: 412,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'noir',
+      stock: 18
+    }
+  },
+  {
+    nom: 'Sac en cuir vert',
+    prix: 278,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'noir',
+      stock: 20
+    }
+  },
+  {
+    nom: 'Babouches en cuir blanc',
+    prix: 62,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 16
+    }
+  },
+  {
+    nom: 'Babouches en cuir blanc',
+    prix: 89,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'noir',
+      stock: 22
+    }
+  },
+  {
+    nom: 'Babouches en cuir bordeaux',
+    prix: 53,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'blanc',
+      stock: 22
+    }
+  },
+  {
+    nom: 'Babouches en cuir naturel',
+    prix: 61,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'blanc',
+      stock: 21
+    }
+  },
+  {
+    nom: 'Babouches en cuir noir',
+    prix: 53,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'vert',
+      stock: 13
+    }
+  },
+  {
+    nom: 'Babouches en cuir rouge',
+    prix: 102,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'vert',
+      stock: 12
+    }
+  },
+  {
+    nom: 'Baskets bleu',
+    prix: 303,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bordeaux',
+      stock: 19
+    }
+  },
+  {
+    nom: 'Baskets noir',
+    prix: 134,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'vert',
+      stock: 13
+    }
+  },
+  {
+    nom: 'Baskets noir',
+    prix: 183,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'blanc',
+      stock: 5
+    }
+  },
+  {
+    nom: 'Baskets turquoise',
+    prix: 223,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bleu',
+      stock: 5
+    }
+  },
+  {
+    nom: 'Baskets turquoise',
+    prix: 179,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'turquoise',
+      stock: 8
+    }
+  },
+  {
+    nom: 'Sandales blanc',
+    prix: 86,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'rouge',
+      stock: 24
+    }
+  },
+  {
+    nom: 'Sandales naturel',
+    prix: 150,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'vert',
+      stock: 22
+    }
+  },
+  {
+    nom: 'Sandales noir',
+    prix: 75,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'turquoise',
+      stock: 13
+    }
+  },
+  {
+    nom: 'Sandales ocre',
+    prix: 141,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bordeaux',
+      stock: 5
+    }
+  },
+  {
+    nom: 'Sandales rouge',
+    prix: 152,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'noir',
+      stock: 5
+    }
+  },
+  {
+    nom: 'Sandales vert',
+    prix: 78,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'vert',
+      stock: 10
+    }
+  },
+  {
+    nom: 'Ensemble enfant beige',
+    prix: 76,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'noir',
+      stock: 8
+    }
+  },
+  {
+    nom: 'Ensemble enfant beige',
+    prix: 119,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'blanc',
+      stock: 17
+    }
+  },
+  {
+    nom: 'Ensemble enfant beige',
+    prix: 75,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'turquoise',
+      stock: 8
+    }
+  },
+  {
+    nom: 'Ensemble enfant bleu',
+    prix: 58,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'naturel',
+      stock: 17
+    }
+  },
+  {
+    nom: 'Ensemble enfant noir',
+    prix: 100,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 9
+    }
+  },
+  {
+    nom: 'Ensemble enfant turquoise',
+    prix: 45,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 19
+    }
+  },
+  {
+    nom: 'Pyjama enfant beige en laine',
+    prix: 24,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'vert',
+      stock: 25
+    }
+  },
+  {
+    nom: 'Pyjama enfant beige en laine',
+    prix: 57,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 5
+    }
+  },
+  {
+    nom: 'Pyjama enfant blanc en viscose',
+    prix: 68,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 17
+    }
+  },
+  {
+    nom: 'Pyjama enfant bordeaux en soie',
+    prix: 23,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bordeaux',
+      stock: 22
+    }
+  },
+  {
+    nom: 'Pyjama enfant naturel en coton',
+    prix: 24,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'noir',
+      stock: 18
+    }
+  },
+  {
+    nom: 'Pyjama enfant noir en laine',
+    prix: 50,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 18
+    }
+  },
+  {
+    nom: 'Pyjama enfant ocre en cuir',
+    prix: 68,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'blanc',
+      stock: 5
+    }
+  },
+  {
+    nom: 'Pyjama enfant rouge en laine',
+    prix: 21,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'rouge',
+      stock: 5
+    }
+  },
+  {
+    nom: 'Blouse blanc en lin',
+    prix: 147,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bleu',
+      stock: 19
+    }
+  },
+  {
+    nom: 'Blouse bleu en lin',
+    prix: 85,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bleu',
+      stock: 7
+    }
+  },
+  {
+    nom: 'Blouse bordeaux en soie',
+    prix: 142,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bordeaux',
+      stock: 16
+    }
+  },
+  {
+    nom: 'Blouse noir en laine',
+    prix: 74,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'vert',
+      stock: 21
+    }
+  },
+  {
+    nom: 'Blouse noir en lin',
+    prix: 95,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'rouge',
+      stock: 8
+    }
+  },
+  {
+    nom: 'Blouse ocre en lin',
+    prix: 101,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 21
+    }
+  },
+  {
+    nom: 'Blouse turquoise en laine',
+    prix: 52,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'turquoise',
+      stock: 13
+    }
+  },
+  {
+    nom: 'Jebba brodée blanc',
+    prix: 163,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'blanc',
+      stock: 23
+    }
+  },
+  {
+    nom: 'Jebba brodée bordeaux',
+    prix: 366,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 17
+    }
+  },
+  {
+    nom: 'Jebba brodée rouge',
+    prix: 342,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 7
+    }
+  },
+  {
+    nom: 'Jebba brodée turquoise',
+    prix: 148,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bordeaux',
+      stock: 18
+    }
+  },
+  {
+    nom: 'Jebba brodée vert',
+    prix: 277,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bleu',
+      stock: 14
+    }
+  },
+  {
+    nom: 'Robe beige en cuir',
+    prix: 162,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'noir',
+      stock: 18
+    }
+  },
+  {
+    nom: 'Robe bleu en coton',
+    prix: 170,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'naturel',
+      stock: 12
+    }
+  },
+  {
+    nom: 'Robe noir en coton',
+    prix: 236,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 25
+    }
+  },
+  {
+    nom: 'Robe noir en laine',
+    prix: 72,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 17
+    }
+  },
+  {
+    nom: 'Robe rouge en coton',
+    prix: 175,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bordeaux',
+      stock: 5
+    }
+  },
+  {
+    nom: 'Robe rouge en coton',
+    prix: 169,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 18
+    }
+  },
+  {
+    nom: 'Robe rouge en soie',
+    prix: 206,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 21
+    }
+  },
+  {
+    nom: 'Chemise beige en lin',
+    prix: 104,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bleu',
+      stock: 11
+    }
+  },
+  {
+    nom: 'Chemise bordeaux en lin',
+    prix: 144,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'blanc',
+      stock: 9
+    }
+  },
+  {
+    nom: 'Chemise bordeaux en soie',
+    prix: 53,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 8
+    }
+  },
+  {
+    nom: 'Chemise noir en coton',
+    prix: 90,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 15
+    }
+  },
+  {
+    nom: 'Chemise rouge en coton',
+    prix: 141,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 15
+    }
+  },
+  {
+    nom: 'Chemise turquoise en soie',
+    prix: 59,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'blanc',
+      stock: 5
+    }
+  },
+  {
+    nom: 'Chemise vert en cuir',
+    prix: 118,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 22
+    }
+  },
+  {
+    nom: 'Chemise vert en lin',
+    prix: 71,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 18
+    }
+  },
+  {
+    nom: 'Jebba traditionnelle beige',
+    prix: 259,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'naturel',
+      stock: 20
+    }
+  },
+  {
+    nom: 'Jebba traditionnelle beige',
+    prix: 412,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'turquoise',
+      stock: 18
+    }
+  },
+  {
+    nom: 'Jebba traditionnelle bleu',
+    prix: 762,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'naturel',
+      stock: 14
+    }
+  },
+  {
+    nom: 'Jebba traditionnelle bordeaux',
+    prix: 157,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 23
+    }
+  },
+  {
+    nom: 'Jebba traditionnelle naturel',
+    prix: 689,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'rouge',
+      stock: 24
+    }
+  },
+  {
+    nom: 'Jebba traditionnelle naturel',
+    prix: 787,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'naturel',
+      stock: 6
+    }
+  },
+  {
+    nom: 'Jebba traditionnelle ocre',
+    prix: 535,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 18
+    }
+  },
+  {
+    nom: 'Jebba traditionnelle vert',
+    prix: 408,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bleu',
+      stock: 21
+    }
+  },
+  {
+    nom: 'Pull beige en cuir',
+    prix: 172,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'vert',
+      stock: 17
+    }
+  },
+  {
+    nom: 'Pull beige en viscose',
+    prix: 191,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'blanc',
+      stock: 17
+    }
+  },
+  {
+    nom: 'Pull bleu en soie',
+    prix: 98,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 10
+    }
+  },
+  {
+    nom: 'Pull turquoise en viscose',
+    prix: 137,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'naturel',
+      stock: 10
+    }
+  },
+  {
+    nom: 'Pull vert en laine',
+    prix: 121,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'beige',
+      stock: 8
+    }
+  },
+  {
+    nom: 'Pull vert en laine',
+    prix: 76,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'noir',
+      stock: 20
+    }
+  },
+  {
+    nom: 'Pull vert en soie',
+    prix: 131,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'bleu',
+      stock: 24
+    }
+  },
+  {
+    nom: 'Pull vert en viscose',
+    prix: 82,
+    variante_xl: {
+      taille: 'XL',
+      couleur: 'ocre',
+      stock: 7
+    }
+  }
+]
+Structure attendue : { nom, prix, variante_xl:{taille,couleur,stock} }.
+
+[explain] R5
+{
+  nReturned: 20,
+  executionTimeMillis: 0,
+  totalKeysExamined: 40,
+  totalDocsExamined: 40,
+  documentsFinaux: null,
+  indexUtilises: [
+    'produits_arbre_catalogue'
+  ]
+}
+
+============================================================
+R6 — Produits portant les deux tags « fait main » et « cadeau »
+============================================================
+Objectif : Compter les produits dont le tableau tags contient simultanément les deux valeurs.
+Opérateurs : $all:[...] exige que tous les éléments indiqués soient présents dans le tableau.
+
+Résultat R6 :
+{
+  produits_fait_main_et_cadeau: 55
+}
+Structure attendue : { produits_fait_main_et_cadeau: <entier> }.
+
+============================================================
+R7 — Clients sans téléphone
+============================================================
+Objectif : Compter les clients dont telephone est absent, null ou vide.
+Opérateurs : $or + $exists:false + null + chaîne vide couvrent les trois représentations possibles d'un champ facultatif.
+
+Résultat R7 :
+{
+  clients_sans_telephone: 516
+}
+Structure attendue : { clients_sans_telephone: <entier> }.
+
+============================================================
+R8 — Produits « kilim »
+============================================================
+Objectif : Rechercher les produits dont le nom contient kilim, sans tenir compte de la casse.
+Opérateurs : $regex avec l'option i (case-insensitive). L'index texte n'est pas nécessaire pour une sous-chaîne simple.
+
+Résultat R8 :
+[
+  {
+    nom: 'Kilim tissé main beige 160x230 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1033
+  },
+  {
+    nom: 'Kilim tissé main bleu 120x180 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 468
+  },
+  {
+    nom: 'Kilim tissé main bordeaux 200x300 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 812
+  },
+  {
+    nom: 'Kilim tissé main naturel 160x230 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 221
+  },
+  {
+    nom: 'Kilim tissé main noir 120x180 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 259
+  },
+  {
+    nom: 'Kilim tissé main noir 200x300 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 264
+  },
+  {
+    nom: 'Kilim tissé main ocre 160x230 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1080
+  },
+  {
+    nom: 'Kilim tissé main rouge 80x150 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 982
+  },
+  {
+    nom: 'Kilim tissé main rouge 80x150 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 904
+  },
+  {
+    nom: 'Kilim tissé main turquoise 160x230 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 303
+  },
+  {
+    nom: 'Kilim tissé main turquoise 80x150 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1197
+  },
+  {
+    nom: 'Kilim tissé main vert 80x150 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 1161
+  },
+  {
+    nom: 'Kilim tissé main vert 80x150 cm',
+    categorie: 'Artisanat',
+    sous_categorie: 'Tapis et kilims',
+    prix: 255
+  }
+]
+Structure attendue : liste de produits dont le nom contient « kilim ».
+
+[explain] R8
+{
+  nReturned: 13,
+  executionTimeMillis: 0,
+  totalKeysExamined: 0,
+  totalDocsExamined: 800,
+  documentsFinaux: null,
+  indexUtilises: [
+    'AUCUN (COLLSCAN)'
+  ]
+}
+
+============================================================
+R9 — Commandes avec au moins 4 lignes d'articles
+============================================================
+Objectif : Compter les commandes dont le tableau lignes contient 4 éléments ou plus.
+Opérateurs : $expr permet d'utiliser $size dans un filtre de find ($size n'est pas autorisé directement dans un filtre classique).
+
+Résultat R9 :
+{
+  commandes_avec_au_moins_4_lignes: 1174
+}
+Structure attendue : { commandes_avec_au_moins_4_lignes: <entier> }.
+
+============================================================
+R10 — Top 5 clients fidélité Or abonnés à la newsletter
+============================================================
+Objectif : Parmi les clients de niveau or et abonnés à la newsletter, retourner les 5 ayant le plus de points de fidélité.
+Opérateurs : $match sur champs imbriqués, $sort multi-clés points décroissants puis nom, $limit 5, $project pour la lisibilité.
+
+Résultat R10 :
+[
+  {
+    _id: 'C00428',
+    prenom: 'Aziz',
+    nom: 'Gharbi',
+    email: 'aziz.gharbi@gmail.com',
+    fidelite: {
+      niveau: 'or',
+      points: 4136
+    },
+    preferences: {
+      newsletter: true
+    }
+  },
+  {
+    _id: 'C00182',
+    prenom: 'Amira',
+    nom: 'Ben Ali',
+    email: 'amira.benali611@yahoo.fr',
+    fidelite: {
+      niveau: 'or',
+      points: 3045
+    },
+    preferences: {
+      newsletter: true
+    }
+  },
+  {
+    _id: 'C01278',
+    prenom: 'Rania',
+    nom: 'Masmoudi',
+    email: 'rania.masmoudi@topnet.tn',
+    fidelite: {
+      niveau: 'or',
+      points: 3029
+    },
+    preferences: {
+      newsletter: true
+    }
+  },
+  {
+    _id: 'C01177',
+    prenom: 'Nadia',
+    nom: 'Trabelsi',
+    email: 'nadia.trabelsi@topnet.tn',
+    fidelite: {
+      niveau: 'or',
+      points: 2417
+    },
+    preferences: {
+      newsletter: true
+    }
+  },
+  {
+    _id: 'C01495',
+    prenom: 'Amine',
+    nom: 'Dridi',
+    email: 'amine.dridi874@gmail.com',
+    fidelite: {
+      niveau: 'or',
+      points: 2308
+    },
+    preferences: {
+      newsletter: true
+    }
+  }
+]
+Structure attendue : 5 clients { _id, prenom, nom, fidelite:{niveau:'or',points} }.
+
+[explain] R10
+{
+  nReturned: 5,
+  executionTimeMillis: 0,
+  totalKeysExamined: 158,
+  totalDocsExamined: 158,
+  documentsFinaux: null,
+  indexUtilises: [
+    'clients_fidelite_newsletter_points'
+  ]
+}
+
+
+╔══════════════════════════════════════════════════════════════╗
+║  SECTION B — MISES À JOUR (DRY-RUN PAR DÉFAUT)              ║
+╚══════════════════════════════════════════════════════════════╝
+
+============================================================
+U1 — Augmentation de 5 % des produits Samsung
+============================================================
+Objectif : Multiplier par 1.05 le prix de tous les produits dont la marque réelle est Samsung (caracteristiques.marque).
+Opérateurs : $mul est un opérateur de mise à jour atomique : prix = prix * 1.05. Le filtre utilise la marque réelle, pas une simple recherche sur le nom.
+
+Aperçu avant modification (3 produits Samsung) :
+[
+  {
+    nom: 'Smartphone Samsung Max8',
+    prix: 1436,
+    caracteristiques: {
+      marque: 'Samsung'
+    }
+  },
+  {
+    nom: 'Chargeur rapide Samsung Air6W',
+    prix: 35,
+    caracteristiques: {
+      marque: 'Samsung'
+    }
+  },
+  {
+    nom: 'Smartphone Samsung Max2',
+    prix: 2338,
+    caracteristiques: {
+      marque: 'Samsung'
+    }
+  }
+]
+
+U1 — documents ciblés : 13
+⏸  DRY-RUN : aucune modification appliquée.
+   Relancez avec APPLIQUER_UPDATES=true pour exécuter réellement.
+Après exécution réelle, vérifier : prix_apres = prix_avant × 1.05.
+
+============================================================
+U2 — Ajout du tag « promo-ete » aux promotions ≥ 30 %
+============================================================
+Objectif : Ajouter promo-ete au tableau tags des produits dont promotion.pourcentage >= 30, sans créer de doublon.
+Opérateurs : $addToSet ajoute une valeur uniquement si elle n'existe pas déjà (idempotent).
+
+U2 — documents ciblés : 72
+⏸  DRY-RUN : aucune modification appliquée.
+   Relancez avec APPLIQUER_UPDATES=true pour exécuter réellement.
+Après exécution, le tag « promo-ete » doit apparaître une seule fois par produit.
+
+============================================================
+U3 — Annulation des commandes en attente depuis plus de 30 jours
+============================================================
+Objectif : Au 30/06/2026, annuler les commandes encore « en_attente » dont la date_commande est antérieure au 31/05/2026, et ajouter l'événement dans historique_statuts.
+Opérateurs : $concatArrays ajoute un événement à l'historique sans écraser les précédents. L'update pipeline permet de recalculer statut et historique en une seule opération atomique.
+
+U3 — documents ciblés : 335
+⏸  DRY-RUN : aucune modification appliquée.
+   Relancez avec APPLIQUER_UPDATES=true pour exécuter réellement.
+Borne appliquée : date_commande < 2026-05-31T00:00:00Z.
+
+============================================================
+U4 — Upsert du vendeur V061
+============================================================
+Objectif : Créer le vendeur V061 s'il n'existe pas, sinon mettre à jour sa fiche, en une seule opération upsert respectant le schéma vendeurs.
+Opérateurs : $set + upsert:true : si le filtre _id:'V061' ne trouve rien, MongoDB insère le document ; sinon il met à jour les champs. Il n'existe aucun V061 dans le jeu de données source (V001 à V060) : les valeurs ci-dessous sont une fiche neutre de démonstration, à remplacer par les informations réelles du vendeur.
+
+U4 — documents ciblés : 0
+⏸  DRY-RUN : aucune modification appliquée.
+   Relancez avec APPLIQUER_UPDATES=true pour exécuter réellement.
+Après exécution réelle : matchedCount=0 + upsertedId='V061' à la première création, puis matchedCount=1.
+
+============================================================
+U5 — Suppression des promotions expirées au 30/06/2026
+============================================================
+Objectif : Retirer le sous-document promotion lorsque sa date_fin est antérieure ou égale à la fin de journée du 30/06/2026.
+Opérateurs : $unset supprime le champ promotion sans toucher aux autres champs. $lte inclut les promotions expirant exactement le 30/06/2026.
+
+U5 — documents ciblés : 81
+⏸  DRY-RUN : aucune modification appliquée.
+   Relancez avec APPLIQUER_UPDATES=true pour exécuter réellement.
+Les produits sans promotion ou avec une date future ne sont pas modifiés.
+
+============================================================
+U6 — Décrément d'une unité de la variante M (produit Mode)
+============================================================
+Objectif : Choisir un produit Mode dont la variante M a du stock, puis décrémenter atomiquement la variante M ET le stock total d'une unité, sans jamais passer sous zéro.
+Opérateurs : $elemMatch + stock >= 1 garantissent qu'il reste une unité. $inc décrémente stock et variantes.$[v].stock dans le même update. arrayFilters cible la taille M. La condition stock:{$gte:1} empêche tout stock négatif.
+Produit sélectionné : Pyjama enfant rouge en laine (1846012664faaad941c75d20)
+{
+  stock_total_avant: 42,
+  variante_M_avant: {
+    taille: 'M',
+    couleur: 'rouge',
+    stock: 13
+  }
+}
+
+U6 — documents ciblés : 1
+⏸  DRY-RUN : aucune modification appliquée.
+   Relancez avec APPLIQUER_UPDATES=true pour exécuter réellement.
+
+
+╔══════════════════════════════════════════════════════════════╗
+║  SECTION C — AGRÉGATIONS (A1 à A13)                          ║
+╚══════════════════════════════════════════════════════════════╝
+
+============================================================
+A1 — Nombre de produits et prix moyen par catégorie
+============================================================
+Objectif : Regrouper les produits par categorie et calculer le nombre de produits ainsi que le prix moyen.
+Opérateurs : $group avec _id:'$categorie', $sum:1 et $avg:'$prix'. $sort ordonne par nombre décroissant.
+
+Résultat A1 :
+[
+  {
+    nombre_produits: 195,
+    categorie: 'Mode',
+    prix_moyen: 163.969
+  },
+  {
+    nombre_produits: 139,
+    categorie: 'Électronique',
+    prix_moyen: 1329.496
+  },
+  {
+    nombre_produits: 130,
+    categorie: 'Artisanat',
+    prix_moyen: 326.323
+  },
+  {
+    nombre_produits: 117,
+    categorie: 'Alimentation',
+    prix_moyen: 36.499
+  },
+  {
+    nombre_produits: 114,
+    categorie: 'Maison',
+    prix_moyen: 157.895
+  },
+  {
+    nombre_produits: 105,
+    categorie: 'Beauté',
+    prix_moyen: 88.424
+  }
+]
+Structure attendue : { categorie, nombre_produits, prix_moyen } par catégorie.
+
+============================================================
+A2 — Chiffre d'affaires mensuel 2025 (livrées)
+============================================================
+Objectif : Calculer le CA et le nombre de commandes livrées par mois pour l'année 2025, en utilisant montant_total.
+Opérateurs : $match restreint statut:'livree' et l'année 2025, $group par mois ($month), $sum et $avg, $sort chronologique.
+
+Résultat A2 :
+[
+  {
+    commandes: 129,
+    mois: 1,
+    chiffre_affaires: 66750.689,
+    panier_moyen: 517.447
+  },
+  {
+    commandes: 121,
+    mois: 2,
+    chiffre_affaires: 56185.205,
+    panier_moyen: 464.341
+  },
+  {
+    commandes: 270,
+    mois: 3,
+    chiffre_affaires: 171210.309,
+    panier_moyen: 634.112
+  },
+  {
+    commandes: 271,
+    mois: 4,
+    chiffre_affaires: 156878.729,
+    panier_moyen: 578.888
+  },
+  {
+    commandes: 167,
+    mois: 5,
+    chiffre_affaires: 86690.905,
+    panier_moyen: 519.107
+  },
+  {
+    commandes: 173,
+    mois: 6,
+    chiffre_affaires: 90163.432,
+    panier_moyen: 521.176
+  },
+  {
+    commandes: 205,
+    mois: 7,
+    chiffre_affaires: 108592.908,
+    panier_moyen: 529.722
+  },
+  {
+    commandes: 227,
+    mois: 8,
+    chiffre_affaires: 131131.669,
+    panier_moyen: 577.673
+  },
+  {
+    commandes: 225,
+    mois: 9,
+    chiffre_affaires: 100688.122,
+    panier_moyen: 447.503
+  },
+  {
+    commandes: 252,
+    mois: 10,
+    chiffre_affaires: 241874.794,
+    panier_moyen: 959.821
+  },
+  {
+    commandes: 247,
+    mois: 11,
+    chiffre_affaires: 141763.799,
+    panier_moyen: 573.943
+  },
+  {
+    commandes: 776,
+    mois: 12,
+    chiffre_affaires: 441009.284,
+    panier_moyen: 568.311
+  }
+]
+Structure attendue : 12 lignes maximum { mois, chiffre_affaires, commandes, panier_moyen }.
+
+[explain] A2
+{
+  nReturned: 12,
+  executionTimeMillis: 36,
+  totalKeysExamined: 3063,
+  totalDocsExamined: 3063,
+  documentsFinaux: 12,
+  indexUtilises: [
+    'commandes_statut_date'
+  ]
+}
+
+============================================================
+A3 — Top 10 des produits les plus vendus
+============================================================
+Objectif : Dépiler les lignes des commandes livrées, sommer les quantités par produit et joindre la fiche produit pour le nom et le prix actuel.
+Opérateurs : $unwind:'$lignes' transforme chaque ligne en document, $group par lignes.produit_id, $sum des quantités, $sort, $limit. $lookup + $convert joint les _id ObjectId des produits à partir de l'identifiant texte historique.
+
+Résultat A3 :
+[
+  {
+    sku: 'ALI-00470',
+    quantite_vendue: 58,
+    produit_id: ObjectId('5aaee12fe7c6f59591d550d9'),
+    nom: 'Dattes Deglet Nour 250 g',
+    chiffre_affaires: 1101.768,
+    prix_actuel: 18.996
+  },
+  {
+    sku: 'BEA-00465',
+    quantite_vendue: 57,
+    produit_id: ObjectId('37fb7046b695366cce704c5e'),
+    nom: "Savon noir à l'eucalyptus 2 kg",
+    chiffre_affaires: 733.704,
+    prix_actuel: 12.872
+  },
+  {
+    sku: 'ALI-00021',
+    quantite_vendue: 54,
+    produit_id: ObjectId('2b81adc7cfd2c08e8455194d'),
+    nom: 'Coffret de dattes fourrées 500 g',
+    chiffre_affaires: 2845.26,
+    prix_actuel: 52.69
+  },
+  {
+    sku: 'MOD-00492',
+    quantite_vendue: 54,
+    produit_id: ObjectId('6262ae4c7fab18cb003dc086'),
+    nom: 'Chéchia traditionnelle turquoise',
+    chiffre_affaires: 2035.5,
+    prix_actuel: 46
+  },
+  {
+    sku: 'ELE-00132',
+    quantite_vendue: 53,
+    produit_id: ObjectId('9ec203ca8e3b2078ed228684'),
+    nom: 'Chargeur rapide Ugreen Air8W',
+    chiffre_affaires: 3984,
+    prix_actuel: 83
+  },
+  {
+    sku: 'BEA-00482',
+    quantite_vendue: 53,
+    produit_id: ObjectId('8b62a7af1a3de3469948dc71'),
+    nom: 'Masque au ghassoul 500 g',
+    chiffre_affaires: 1355.475,
+    prix_actuel: 25.575
+  },
+  {
+    sku: 'MAI-00274',
+    quantite_vendue: 51,
+    produit_id: ObjectId('7da454e68504db4acde57afc'),
+    nom: 'Fouta de hammam blanc',
+    chiffre_affaires: 1020,
+    prix_actuel: 20
+  },
+  {
+    sku: 'ALI-00260',
+    quantite_vendue: 50,
+    produit_id: ObjectId('9a49e91593f841aeb4f023b0'),
+    nom: 'Makroudh de Kairouan 2 kg',
+    chiffre_affaires: 943.55,
+    prix_actuel: 18.871
+  },
+  {
+    sku: 'ALI-00137',
+    quantite_vendue: 50,
+    produit_id: ObjectId('965c8022e573bc20889c5268'),
+    nom: 'Coffret de dattes fourrées 1 kg',
+    chiffre_affaires: 1598.75,
+    prix_actuel: 31.975
+  },
+  {
+    sku: 'MOD-00010',
+    quantite_vendue: 49,
+    produit_id: ObjectId('aee127e04085a3208d632e14'),
+    nom: 'Ensemble enfant turquoise',
+    chiffre_affaires: 2205,
+    prix_actuel: 45
+  }
+]
+Structure attendue : top 10 { produit_id, nom, sku, quantite_vendue, chiffre_affaires }.
+
+[explain] A3
+{
+  nReturned: 6814,
+  executionTimeMillis: 127,
+  totalKeysExamined: 6814,
+  totalDocsExamined: 6814,
+  documentsFinaux: 10,
+  indexUtilises: [
+    'commandes_statut_date'
+  ]
+}
+
+============================================================
+A4 — CA et commission des 5 meilleurs vendeurs
+============================================================
+Objectif : Calculer le CA des lignes livrées par vendeur, joindre la fiche vendeur pour le nom de boutique et le taux de commission, puis calculer la commission plateforme.
+Opérateurs : $unwind des lignes, $group par vendeur_id, $lookup vers vendeurs, $multiply CA × taux_commission, $sort et $limit 5.
+
+Résultat A4 :
+[
+  {
+    quantite_vendue: 723,
+    vendeur_id: 'V055',
+    nom_boutique: 'Atelier Chaabane',
+    certifie: false,
+    taux_commission: 0.1,
+    chiffre_affaires: 246055.9,
+    commission_plateforme: 24605.59,
+    nombre_commandes: 480
+  },
+  {
+    quantite_vendue: 131,
+    vendeur_id: 'V056',
+    nom_boutique: 'Souk Sousse',
+    certifie: false,
+    taux_commission: 0.08,
+    chiffre_affaires: 240484.45,
+    commission_plateforme: 19238.756,
+    nombre_commandes: 99
+  },
+  {
+    quantite_vendue: 185,
+    vendeur_id: 'V003',
+    nom_boutique: 'Comptoir Gharbi',
+    certifie: true,
+    taux_commission: 0.15,
+    chiffre_affaires: 202888.379,
+    commission_plateforme: 30433.257,
+    nombre_commandes: 127
+  },
+  {
+    quantite_vendue: 389,
+    vendeur_id: 'V023',
+    nom_boutique: 'Les Trésors de Nabeul',
+    certifie: false,
+    taux_commission: 0.1,
+    chiffre_affaires: 202259.8,
+    commission_plateforme: 20225.98,
+    nombre_commandes: 263
+  },
+  {
+    quantite_vendue: 181,
+    vendeur_id: 'V010',
+    nom_boutique: 'Les Trésors de Sfax',
+    certifie: false,
+    taux_commission: 0.08,
+    chiffre_affaires: 181046.45,
+    commission_plateforme: 14483.716,
+    nombre_commandes: 134
+  }
+]
+Structure attendue : 5 vendeurs { nom_boutique, chiffre_affaires, commission_plateforme, ... }.
+
+============================================================
+A5 — Panier moyen par niveau de fidélité
+============================================================
+Objectif : Joindre chaque commande à son client, regrouper par fidelite.niveau et calculer le montant moyen des commandes.
+Opérateurs : $lookup clients + $unwind, $group par '$client.fidelite.niveau', $avg du montant_total. Les commandes de tous statuts sont prises en compte ; le nombre de commandes est affiché pour contextualiser.
+
+Résultat A5 :
+[
+  {
+    nombre_commandes: 3279,
+    niveau_fidelite: 'or',
+    panier_moyen: 959.737,
+    total_depense: 3146977.992
+  },
+  {
+    nombre_commandes: 3524,
+    niveau_fidelite: 'argent',
+    panier_moyen: 462.066,
+    total_depense: 1628321.519
+  },
+  {
+    nombre_commandes: 3197,
+    niveau_fidelite: 'bronze',
+    panier_moyen: 358.869,
+    total_depense: 1147305.132
+  }
+]
+Structure attendue : { niveau_fidelite, nombre_commandes, panier_moyen, total_depense }.
+
+============================================================
+A6 — Note moyenne et nombre d'avis par catégorie
+============================================================
+Objectif : Joindre les avis aux produits, regrouper par catégorie de produit et calculer la note moyenne et le nombre d'avis.
+Opérateurs : $lookup avis → produits (produit_id vers _id), $unwind, $group par produit.categorie, $avg note et $sum 1.
+
+Résultat A6 :
+[
+  {
+    nombre_avis: 733,
+    categorie: 'Beauté',
+    note_moyenne: 3.93
+  },
+  {
+    nombre_avis: 760,
+    categorie: 'Artisanat',
+    note_moyenne: 3.9
+  },
+  {
+    nombre_avis: 702,
+    categorie: 'Maison',
+    note_moyenne: 3.87
+  },
+  {
+    nombre_avis: 898,
+    categorie: 'Alimentation',
+    note_moyenne: 3.86
+  },
+  {
+    nombre_avis: 1315,
+    categorie: 'Mode',
+    note_moyenne: 3.85
+  },
+  {
+    nombre_avis: 592,
+    categorie: 'Électronique',
+    note_moyenne: 3.8
+  }
+]
+Structure attendue : { categorie, nombre_avis, note_moyenne }.
+
+============================================================
+A7 — Délai moyen de livraison par transporteur
+============================================================
+Objectif : Pour les commandes livrées disposant des deux dates, calculer la différence date_livraison - date_commande en jours et moyenner par transporteur.
+Opérateurs : $subtract de deux dates renvoie des millisecondes ; division par 86 400 000 pour obtenir des jours. $ifNull gère les transporteurs absents sans perdre les commandes.
+
+Résultat A7 :
+[
+  {
+    nombre_livraisons: 1670,
+    transporteur: 'Aramex',
+    delai_moyen_jours: 4.73,
+    delai_min_jours: 1.83,
+    delai_max_jours: 7.58
+  },
+  {
+    nombre_livraisons: 1705,
+    transporteur: 'First Delivery',
+    delai_moyen_jours: 5.53,
+    delai_min_jours: 2.33,
+    delai_max_jours: 8.79
+  },
+  {
+    nombre_livraisons: 1670,
+    transporteur: 'Intigo',
+    delai_moyen_jours: 6.07,
+    delai_min_jours: 2.21,
+    delai_max_jours: 9.71
+  },
+  {
+    nombre_livraisons: 1769,
+    transporteur: 'Rapid-Poste',
+    delai_moyen_jours: 7.85,
+    delai_min_jours: 3,
+    delai_max_jours: 12.17
+  }
+]
+Structure attendue : { transporteur, nombre_livraisons, delai_moyen_jours, min, max }.
+
+============================================================
+A8 — Distribution des produits par tranche de prix
+============================================================
+Objectif : Classer les produits dans les tranches 0-50, 50-100, 100-250, 250-500, 500-1000 et 1000+ DT.
+Opérateurs : $bucket découpe selon des bornes numériques (borne basse incluse, borne haute exclue) ; default capture 1000+. $sum et $avg complètent la distribution.
+
+Résultat A8 :
+[
+  {
+    nombre_produits: 223,
+    stock_total: 11100,
+    tranche: '0-50 DT',
+    prix_moyen: 29.021
+  },
+  {
+    nombre_produits: 176,
+    stock_total: 7998,
+    tranche: '50-100 DT',
+    prix_moyen: 71.148
+  },
+  {
+    nombre_produits: 177,
+    stock_total: 9017,
+    tranche: '100-250 DT',
+    prix_moyen: 160.284
+  },
+  {
+    nombre_produits: 107,
+    stock_total: 3426,
+    tranche: '250-500 DT',
+    prix_moyen: 332.587
+  },
+  {
+    nombre_produits: 45,
+    stock_total: 2551,
+    tranche: '500-1000 DT',
+    prix_moyen: 680.489
+  },
+  {
+    nombre_produits: 72,
+    stock_total: 4243,
+    tranche: '1000 DT et +',
+    prix_moyen: 2460.806
+  }
+]
+Convention : [borne basse, borne haute[ ; 1000 DT inclus dans la dernière tranche.
+
+============================================================
+A9 — Analyse des produits actifs « cadeau » en une agrégation
+============================================================
+Objectif : Pour les produits actifs portant le tag cadeau, retourner le total, la répartition par catégorie et la répartition par tranche de prix.
+Opérateurs : $match puis $facet exécute plusieurs sous-pipelines sur le même flux : un $count global, un $group par catégorie et un $bucket par prix.
+
+Résultat A9 :
+[
+  {
+    par_categorie: [
+      {
+        nombre_produits: 65,
+        categorie: 'Mode'
+      },
+      {
+        nombre_produits: 59,
+        categorie: 'Artisanat'
+      },
+      {
+        nombre_produits: 47,
+        categorie: 'Alimentation'
+      },
+      {
+        nombre_produits: 44,
+        categorie: 'Maison'
+      },
+      {
+        nombre_produits: 32,
+        categorie: 'Beauté'
+      }
+    ],
+    par_tranche_prix: [
+      {
+        nombre_produits: 74,
+        tranche: 0
+      },
+      {
+        nombre_produits: 62,
+        tranche: 50
+      },
+      {
+        nombre_produits: 60,
+        tranche: 100
+      },
+      {
+        nombre_produits: 36,
+        tranche: 250
+      },
+      {
+        nombre_produits: 9,
+        tranche: 500
+      },
+      {
+        nombre_produits: 6,
+        tranche: '1000+'
+      }
+    ],
+    total: 247
+  }
+]
+Structure attendue : [{ total, par_categorie:[...], par_tranche_prix:[...] }].
+
+============================================================
+A10 — Clients n'ayant jamais commandé
+============================================================
+Objectif : Compter les clients sans aucune commande associée dans la collection commandes.
+Opérateurs : $lookup avec localField _id / foreignField client_id, puis $match sur tableau vide ($size:0), $count.
+
+Résultat A10 :
+[
+  {
+    clients_sans_commande: 48
+  }
+]
+Structure attendue : [{ clients_sans_commande: <entier> }] (tableau vide si aucun).
+
+============================================================
+A11 — Taux d'annulation par mode de paiement
+============================================================
+Objectif : Pour chaque mode de paiement, calculer le nombre total de commandes, le nombre annulé et le taux d'annulation en pourcentage.
+Opérateurs : $group par paiement.mode, $sum conditionnel avec $cond pour compter les annulées, $divide × 100 puis $round. $sort met en évidence les risques.
+
+Résultat A11 :
+[
+  {
+    nombre_commandes: 3969,
+    commandes_annulees: 582,
+    mode_paiement: 'paiement_a_la_livraison',
+    taux_annulation_pct: 14.66
+  },
+  {
+    nombre_commandes: 2007,
+    commandes_annulees: 109,
+    mode_paiement: 'virement',
+    taux_annulation_pct: 5.43
+  },
+  {
+    nombre_commandes: 2019,
+    commandes_annulees: 98,
+    mode_paiement: 'e-dinar',
+    taux_annulation_pct: 4.85
+  },
+  {
+    nombre_commandes: 2005,
+    commandes_annulees: 96,
+    mode_paiement: 'carte_bancaire',
+    taux_annulation_pct: 4.79
+  }
+]
+Lecture : un taux élevé pour paiement_a_la_livraison est attendu (pas de prépaiement, annulation au moment de la réception). Le prépaiement (carte, e-dinar, virement) réduit l'engagement.
+
+============================================================
+A12 — Contrôle de cohérence des évaluations dénormalisées
+============================================================
+Objectif : Comparer evaluation.moyenne / evaluation.nb_avis stockés dans produits avec la moyenne et le nombre réels d'avis de la collection avis.
+Opérateurs : $lookup produits → avis, $avg et $size, $round à 2 décimales, $match sur écart > 0.01. Un tableau vide signifie que la dénormalisation est cohérente.
+
+Résultat A12 (incohérences) :
+[]
+✅ Aucune incohérence : la moyenne et le nombre d'avis stockés correspondent aux avis réels.
+
+============================================================
+A13 — Les trois mois les plus actifs (toutes années)
+============================================================
+Objectif : Compter les commandes par année et mois, puis identifier les trois combinaisons année/mois les plus actives et le CA associé.
+Opérateurs : $group par {annee:$year, mois:$month}, $sum, $sort sur le nombre de commandes, $limit 3, $project lisible.
+
+Résultat A13 :
+[
+  {
+    nombre_commandes: 1109,
+    annee: 2025,
+    mois: 12,
+    chiffre_affaires_livrees: 441009.284
+  },
+  {
+    nombre_commandes: 948,
+    annee: 2026,
+    mois: 4,
+    chiffre_affaires_livrees: 366842.907
+  },
+  {
+    nombre_commandes: 831,
+    annee: 2026,
+    mois: 3,
+    chiffre_affaires_livrees: 370378.599
+  }
+]
+Structure attendue : 3 lignes { annee, mois, nombre_commandes, chiffre_affaires_livrees }.
+
+
+============================================================
+FIN — Toutes les requêtes R1-R10, U1-U6 et A1-A13 ont été exécutées.
+Mises à jour : NON APPLIQUÉES (DRY-RUN).
+Pour appliquer réellement : modifier FORCER_UPDATES=true dans ce fichier
+ou définir APPLIQUER_UPDATES=true dans l'environnement avant de lancer mongosh.
+============================================================

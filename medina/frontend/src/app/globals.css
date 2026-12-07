@@ -1,0 +1,197 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-ivory text-navy-900 antialiased;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(188, 140, 49, 0.07), transparent 32rem),
+    radial-gradient(circle at 88% 2%, rgba(180, 91, 56, 0.06), transparent 30rem);
+  min-height: 100vh;
+}
+
+::selection {
+  @apply bg-terracotta-200 text-navy-900;
+}
+
+@layer components {
+  .container-medina {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .surface-card {
+    @apply rounded-2xl border border-linen/80 bg-white/90 shadow-card backdrop-blur-sm;
+  }
+
+  .surface-muted {
+    @apply rounded-2xl border border-linen/70 bg-sand/50;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-terracotta-500 text-white shadow-soft hover:bg-terracotta-600 active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply btn border border-navy-900/15 bg-white text-navy-900 hover:border-navy-900/30 hover:bg-sand/60;
+  }
+
+  .btn-ghost {
+    @apply btn text-navy-700 hover:bg-sand/70;
+  }
+
+  .btn-dark {
+    @apply btn bg-navy-900 text-white hover:bg-navy-800;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-navy-900/15 bg-white px-3.5 py-2.5 text-sm text-navy-900 shadow-sm outline-none transition placeholder:text-navy-400 focus:border-terracotta-400 focus:ring-2 focus:ring-terracotta-100;
+  }
+
+  .select-field {
+    @apply input-field appearance-none bg-no-repeat pr-10;
+    /* Flèche intégrée en data-URI : évite une dépendance réseau. */
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2348677C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.85rem center;
+  }
+
+  .label-field {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-navy-500;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-navy-900/10 bg-white/80 px-3 py-1 text-xs font-medium text-navy-600;
+  }
+
+  .badge-gold {
+    @apply inline-flex items-center gap-1 rounded-full bg-gold-100 px-2.5 py-1 text-[11px] font-semibold text-gold-800;
+  }
+
+  .badge-terracotta {
+    @apply inline-flex items-center gap-1 rounded-full bg-terracotta-100 px-2.5 py-1 text-[11px] font-semibold text-terracotta-800;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-semibold tracking-tight text-navy-900 sm:text-4xl;
+  }
+
+  .section-kicker {
+    @apply text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-600;
+  }
+
+  .link-underline {
+    @apply relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-terracotta-500 after:transition-all hover:after:w-full;
+  }
+
+  .zellige-pattern {
+    background-image:
+      radial-gradient(circle at 25% 25%, rgba(188, 140, 49, 0.16) 0 1.5px, transparent 2px),
+      radial-gradient(circle at 75% 75%, rgba(180, 91, 56, 0.12) 0 1.5px, transparent 2px),
+      linear-gradient(45deg, transparent 48%, rgba(188, 140, 49, 0.08) 49%, rgba(188, 140, 49, 0.08) 51%, transparent 52%),
+      linear-gradient(-45deg, transparent 48%, rgba(180, 91, 56, 0.06) 49%, rgba(180, 91, 56, 0.06) 51%, transparent 52%);
+    background-size: 34px 34px, 34px 34px, 68px 68px, 68px 68px;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-fade-up,
+  .animate-shimmer {
+    animation: none !important;
+  }
+}
+
+/* ===== Marqueurs de la carte des boutiques (Leaflet divIcon) ===== */
+.medina-marker {
+  background: transparent;
+  border: 0;
+}
+.medina-pin {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #b45b38;
+  border: 3px solid #faf6ef;
+  box-shadow: 0 6px 14px -4px rgba(17, 28, 36, 0.55);
+  transition: transform 0.2s ease;
+}
+.medina-pin > span {
+  position: absolute;
+  inset: 7px;
+  border-radius: 9999px;
+  background: #faf6ef;
+}
+.medina-pin--certifie {
+  background: #bc8c31;
+}
+.medina-pin--certifie > span {
+  background: #111c24;
+}
+.medina-pin--actif {
+  transform: rotate(-45deg) scale(1.25);
+  z-index: 1000;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 16px;
+}
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #f1e8d9;
+}
+
+/* ---- Accueil 3D ---------------------------------------------------------- */
+.medina-vase-fallback {
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+html.medina-3d-pret .medina-vase-fallback {
+  opacity: 0;
+  transform: scale(0.96);
+}
+/* Zones où l'on peut faire tourner la jarre : le défilement vertical tactile reste natif. */
+[data-vase-zone] {
+  touch-action: pan-y;
+  cursor: grab;
+}
+html.medina-vase-glisse,
+html.medina-vase-glisse * {
+  cursor: grabbing !important;
+  user-select: none;
+}
